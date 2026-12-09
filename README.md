@@ -39,7 +39,8 @@ Una pequeña empresa te pide un servidor web de pruebas en AWS. Antes de despleg
 1. Conéctate por SSH con el usuario `ubuntu`:
 
 ```bash
-chmod 400 practica0-key.pem
+icacls "practica0-key.pem" /inheritance:r
+icacls "practica0-key.pem" /grant:r "$($env:USERNAME):(R)"
 ssh -i practica0-key.pem ubuntu@IP_PUBLICA
 ```
 
