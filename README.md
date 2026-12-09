@@ -109,7 +109,7 @@ sudo nano /var/www/html/index.html
 ### Tarea 5. Limpieza
 
 1. Libera la IP elástica.
-2. **Termina** la instancia y elimina los volúmenes y snapshots sobrantes.
+2. **Si terminas** la instancia y eliminas todo lo realizado. Deberías eliminarla cuando no vayas a usarla más.
 3. Comprueba en la consola que no queda ningún recurso activo.
 
 
