@@ -98,7 +98,7 @@ sudo apt update && sudo apt install -y apache2
 
 > 📸 **CAPTURA 8:** Página por defecto de Apache en el navegador.
 
-5. Sustituye el contenido de `/var/www/html/index.html` por una página que muestre tu nombre, el identificador de la instancia y la fecha:
+5. Sustituye el contenido de `/var/www/html/index.html` por la página que está en el repositorio **practica0-ec2.html**. Una vez cargada, modifica la página para que aparezca tu nombre, cambia los colores. Hazla tuya.
 
 ```bash
 sudo nano /var/www/html/index.html
