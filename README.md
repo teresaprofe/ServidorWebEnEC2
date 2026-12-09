@@ -58,26 +58,13 @@ ip a
 
 > 📸 **CAPTURA 4:** Salida de los comandos de exploración (puede ser en varias capturas).
 
-3. Consulta los metadatos de la instancia con IMDSv2:
-
-```bash
-TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
-  -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
-curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
-  http://169.254.169.254/latest/meta-data/instance-id
-curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
-  http://169.254.169.254/latest/meta-data/public-ipv4
-curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
-  http://169.254.169.254/latest/meta-data/local-ipv4
-```
-
-Anota los valores:
+3. Anota los valores:
 
 - Instance ID: `____________________`
 - IP pública: `____________________`
 - IP privada: `____________________`
 
-> 📸 **CAPTURA 5:** Salida de las consultas de metadatos.
+> 📸 **CAPTURA 5:** Salida de las propiedades de la instancia.
 
 ### Tarea 3. Publicar una web
 
