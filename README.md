@@ -19,7 +19,7 @@ Una pequeña empresa te pide un servidor web de pruebas en AWS. Antes de despleg
 ### Tarea 1. Lanzar la instancia
 
 1. Inicia el Learner Lab (**Start Lab**) y abre la consola de EC2 cuando el círculo junto a AWS esté en verde.
-2. Lanza una instancia creando un nuevo par de claves con estas características:
+2. Lanza una instancia creando un **nuevo par de claves** con estas características:
 
 | Parámetro | Valor |
 | --- | --- |
