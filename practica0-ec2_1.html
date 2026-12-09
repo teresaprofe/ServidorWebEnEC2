@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 0: Primeros pasos con instancias EC2</title>
+<style>
+  :root {
+    --bg: #f7f9fb;
+    --surface: #ffffff;
+    --ink: #1c2733;
+    --muted: #5a6877;
+    --line: #d5dde5;
+    --accent: #0e6a78;
+    --accent-soft: #e2f1f3;
+    --code-bg: #14202b;
+    --code-ink: #dbe7f0;
+    --shot-bg: #fff8e6;
+    --shot-line: #d9a93a;
+    --shot-ink: #6b4d05;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10181f;
+      --surface: #17222c;
+      --ink: #e4ebf1;
+      --muted: #9aaab9;
+      --line: #2c3b49;
+      --accent: #5cc3d1;
+      --accent-soft: #15353b;
+      --code-bg: #0a1117;
+      --code-ink: #d3e1ec;
+      --shot-bg: #2a2412;
+      --shot-line: #a98529;
+      --shot-ink: #f0d58a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .layout {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+  nav.toc {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    font-size: 0.95rem;
+  }
+  nav.toc p { margin: 0 0 0.5rem; font-weight: 600; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  nav.toc a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+  main { min-width: 0; max-width: 46rem; }
+  header.top { margin-bottom: 2rem; }
+  h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    line-height: 1.15;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.01em;
+  }
+  .lead { color: var(--muted); margin: 0 0 1.25rem; }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .meta dt { color: var(--muted); font-size: 0.85rem; }
+  .meta dd { margin: 0; min-height: 1.4em; border-bottom: 1px dotted var(--line); }
+  h2 {
+    font-size: 1.6rem;
+    margin: 3rem 0 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.25;
+  }
+  h3 { font-size: 1.2rem; margin: 2.25rem 0 0.5rem; line-height: 1.3; }
+  p { margin: 0.6rem 0; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.3rem 0; }
+  code {
+    font-family: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+    background: var(--accent-soft);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+  .codeblock { position: relative; margin: 0.9rem 0; }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 1rem 1.1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font: inherit;
+    font-size: 0.78rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid #44566a;
+    background: #1e2d3b;
+    color: #cfe0ee;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .copy:hover { background: #29405a; }
+  .copy:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .shot {
+    margin: 1rem 0;
+    padding: 0.8rem 1rem;
+    background: var(--shot-bg);
+    border: 2px dashed var(--shot-line);
+    border-radius: 6px;
+    color: var(--shot-ink);
+    font-size: 0.95rem;
+  }
+  .shot strong { display: block; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+    background: var(--surface);
+  }
+  .tablewrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 0.55rem 0.75rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); }
+  .fill { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+  .question { margin: 1.5rem 0; }
+  .question p { font-weight: 600; margin-bottom: 0.4rem; }
+  .answer {
+    height: 4.5rem;
+    border-bottom: 1px solid var(--line);
+    background: repeating-linear-gradient(transparent 0, transparent 1.45rem, var(--line) 1.45rem, var(--line) 1.5rem);
+  }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { margin: 0.45rem 0; }
+  .checklist label { cursor: pointer; display: flex; gap: 0.6rem; align-items: flex-start; }
+  .checklist input { margin-top: 0.4rem; accent-color: var(--accent); }
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.9rem; }
+
+  @media (max-width: 62rem) {
+    .layout { grid-template-columns: 1fr; gap: 1rem; }
+    nav.toc { position: static; }
+    nav.toc ol { display: flex; flex-wrap: wrap; border-left: 0; gap: 0.25rem 1rem; }
+    nav.toc a { padding: 0.2rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #bbb; --code-bg: #f1f1f1; --code-ink: #000; }
+    nav.toc, .copy { display: none; }
+    .layout { display: block; padding: 0; }
+    body { font-size: 11pt; }
+    pre { border: 1px solid #999; white-space: pre-wrap; }
+    h2, h3 { break-after: avoid; }
+    pre, table, .shot, .question { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Índice">
+  <p>Contenido</p>
+  <ol>
+    <li><a href="#objetivo">Objetivo y escenario</a></li>
+    <li><a href="#tareas">Tareas</a></li>
+    <li><a href="#t1">&nbsp;&nbsp;1. Lanzar la instancia</a></li>
+    <li><a href="#t2">&nbsp;&nbsp;2. Conectarte y explorar</a></li>
+    <li><a href="#t3">&nbsp;&nbsp;3. Publicar una web</a></li>
+    <li><a href="#t4">&nbsp;&nbsp;4. Ciclo de vida e IP</a></li>
+    <li><a href="#t5">&nbsp;&nbsp;5. Almacenamiento</a></li>
+    <li><a href="#t6">&nbsp;&nbsp;6. Limpieza</a></li>
+    <li><a href="#preguntas">Preguntas</a></li>
+    <li><a href="#comprobacion">Lista de comprobación</a></li>
+    <li><a href="#problemas">Problemas frecuentes</a></li>
+    <li><a href="#entrega">Entrega y evaluación</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <h1>Práctica 0: Primeros pasos con instancias EC2</h1>
+  <p class="lead">Duración estimada: 1-1,5 horas. Entorno: AWS Academy Learner Lab, región us-east-1.</p>
+  <dl class="meta">
+    <div><dt>Ciclo formativo</dt><dd></dd></div>
+    <div><dt>Módulo</dt><dd></dd></div>
+    <div><dt>Alumno/a</dt><dd></dd></div>
+    <div><dt>Fecha</dt><dd></dd></div>
+  </dl>
+</header>
+
+<section id="objetivo">
+  <h2>1. Objetivo y escenario</h2>
+  <p>Vas a familiarizarte con el ciclo de vida de una instancia EC2 (crear, conectarse, parar, arrancar y terminar) y con los conceptos que necesitarás en la práctica de Moodle: tipos de instancia, Security Groups, pares de claves, IP pública frente a IP elástica y almacenamiento.</p>
+  <p>Una pequeña empresa te pide un servidor web de pruebas en AWS. Antes de desplegar ningún servicio real, debes demostrar que sabes crear y gestionar la máquina, abrir únicamente los puertos necesarios y publicar una página web sencilla.</p>
+  <p>A lo largo de la práctica verás recuadros amarillos con el texto <em>Captura</em>. Cada uno indica una captura de pantalla que debes incluir en tu entrega.</p>
+</section>
+
+<section id="tareas">
+  <h2>2. Tareas</h2>
+
+  <h3 id="t1">Tarea 1. Lanzar la instancia</h3>
+  <ol>
+    <li>Inicia el Learner Lab con <strong>Start Lab</strong> y abre la consola de EC2 cuando el círculo junto a AWS esté en verde.</li>
+    <li>Lanza una instancia con estas características:</li>
+  </ol>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Nombre</td><td><code>practica0-TUNOMBRE</code></td></tr>
+      <tr><td>AMI</td><td>Ubuntu Server 24.04 LTS</td></tr>
+      <tr><td>Tipo</td><td><code>t3.micro</code></td></tr>
+      <tr><td>Par de claves</td><td><code>vockey</code></td></tr>
+      <tr><td>Disco</td><td>8 GiB gp3</td></tr>
+      <tr><td>Security Group</td><td>Nuevo, <code>sg-practica0</code>, con <strong>SSH (22)</strong> abierto únicamente a tu IP</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="shot"><strong>Captura 1</strong>Resumen de la configuración de la instancia antes de lanzarla.</div>
+  <div class="shot"><strong>Captura 2</strong>Instancia en estado <em>En ejecución</em> en la consola de EC2.</div>
+
+  <h3 id="t2">Tarea 2. Conectarte y explorar el sistema</h3>
+  <ol>
+    <li>Conéctate por SSH con el usuario <code>ubuntu</code>:</li>
+  </ol>
+  <div class="codeblock"><pre><code>chmod 400 labsuser.pem
+ssh -i labsuser.pem ubuntu@IP_PUBLICA</code></pre></div>
+  <div class="shot"><strong>Captura 3</strong>Terminal conectada a la instancia mostrando el prompt <code>ubuntu@ip-...</code>.</div>
+  <ol start="2">
+    <li>Ejecuta y anota el resultado de:</li>
+  </ol>
+  <div class="codeblock"><pre><code>hostnamectl
+lscpu | head -n 15
+free -h
+df -h
+ip a</code></pre></div>
+  <div class="shot"><strong>Captura 4</strong>Salida de los comandos de exploración (puede ser en varias capturas).</div>
+  <ol start="3">
+    <li>Consulta los metadatos de la instancia con IMDSv2:</li>
+  </ol>
+  <div class="codeblock"><pre><code>TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+  http://169.254.169.254/latest/meta-data/instance-id
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+  http://169.254.169.254/latest/meta-data/public-ipv4
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
+  http://169.254.169.254/latest/meta-data/local-ipv4</code></pre></div>
+  <p>Anota los valores:</p>
+  <ul>
+    <li>Instance ID: <span class="fill">____________________</span></li>
+    <li>IP pública: <span class="fill">____________________</span></li>
+    <li>IP privada: <span class="fill">____________________</span></li>
+  </ul>
+  <div class="shot"><strong>Captura 5</strong>Salida de las consultas de metadatos.</div>
+
+  <h3 id="t3">Tarea 3. Publicar una web</h3>
+  <ol>
+    <li>Instala Apache:</li>
+  </ol>
+  <div class="codeblock"><pre><code>sudo apt update &amp;&amp; sudo apt install -y apache2</code></pre></div>
+  <ol start="2">
+    <li>Intenta abrir <code>http://IP_PUBLICA</code> en el navegador. <strong>No funcionará.</strong> Explica por qué en la pregunta 2.</li>
+  </ol>
+  <div class="shot"><strong>Captura 6</strong>Navegador sin poder acceder a la web (antes de modificar el Security Group).</div>
+  <ol start="3">
+    <li>Modifica el Security Group <code>sg-practica0</code> para permitir <strong>HTTP (80)</strong> desde cualquier origen (0.0.0.0/0).</li>
+  </ol>
+  <div class="shot"><strong>Captura 7</strong>Reglas de entrada del Security Group tras el cambio.</div>
+  <ol start="4">
+    <li>Comprueba que ya se ve la página por defecto de Apache.</li>
+  </ol>
+  <div class="shot"><strong>Captura 8</strong>Página por defecto de Apache en el navegador.</div>
+  <ol start="5">
+    <li>Sustituye el contenido de <code>/var/www/html/index.html</code> por una página que muestre tu nombre, el identificador de la instancia y la fecha:</li>
+  </ol>
+  <div class="codeblock"><pre><code>sudo nano /var/www/html/index.html</code></pre></div>
+  <div class="shot"><strong>Captura 9</strong>Página web personalizada en el navegador.</div>
+
+  <h3 id="t4">Tarea 4. Ciclo de vida y direcciones IP</h3>
+  <ol>
+    <li>Anota la IP pública actual: <span class="fill">____________________</span></li>
+    <li><strong>Para</strong> la instancia (<em>Estado de la instancia → Detener</em>) y vuelve a <strong>arrancarla</strong>.</li>
+    <li>Comprueba cuál es ahora la IP pública y si tu web sigue accesible en la dirección anterior.</li>
+  </ol>
+  <div class="shot"><strong>Captura 10</strong>IP pública antes y después de parar y arrancar la instancia.</div>
+  <ol start="4">
+    <li>Asigna una <strong>IP elástica</strong> (EC2 → Direcciones IP elásticas → Asignar) y asóciala a la instancia.</li>
+    <li>Para y arranca de nuevo la instancia y verifica que la IP ya no cambia.</li>
+  </ol>
+  <div class="shot"><strong>Captura 11</strong>IP elástica asociada a la instancia.</div>
+
+  <h3 id="t5">Tarea 5. Almacenamiento (ampliación opcional)</h3>
+  <ol>
+    <li>Crea un volumen EBS de 1 GiB <strong>en la misma zona de disponibilidad</strong> que la instancia y adjúntalo a ella.</li>
+    <li>Desde la máquina, formatea el disco, móntalo en <code>/datos</code> y crea dentro un archivo de texto:</li>
+  </ol>
+  <div class="codeblock"><pre><code>lsblk
+sudo mkfs.ext4 /dev/nvme1n1
+sudo mkdir /datos
+sudo mount /dev/nvme1n1 /datos
+echo "Hola desde EBS" | sudo tee /datos/prueba.txt</code></pre></div>
+  <p>El nombre del dispositivo puede variar: compruébalo con <code>lsblk</code>.</p>
+  <div class="shot"><strong>Captura 12</strong>Salida de <code>lsblk</code> y <code>df -h</code> con el volumen montado en <code>/datos</code>.</div>
+  <ol start="3">
+    <li>Haz un <strong>snapshot</strong> del volumen y explica para qué sirve en la pregunta 7.</li>
+  </ol>
+  <div class="shot"><strong>Captura 13</strong>Snapshot creado en la consola de EC2.</div>
+
+  <h3 id="t6">Tarea 6. Limpieza</h3>
+  <ol>
+    <li>Libera la IP elástica.</li>
+    <li><strong>Termina</strong> la instancia y elimina los volúmenes y snapshots sobrantes.</li>
+    <li>Comprueba en la consola que no queda ningún recurso activo.</li>
+  </ol>
+  <div class="shot"><strong>Captura 14</strong>Consola de EC2 sin instancias en ejecución, sin volúmenes y sin IP elásticas.</div>
+</section>
+
+<section id="preguntas">
+  <h2>3. Preguntas</h2>
+  <div class="question"><p>1. ¿Qué diferencia hay entre parar y terminar una instancia? ¿Qué ocurre con los datos del disco en cada caso?</p><div class="answer"></div></div>
+  <div class="question"><p>2. ¿Por qué la web no se veía antes de modificar el Security Group? ¿El firewall de Ubuntu tenía algo que ver?</p><div class="answer"></div></div>
+  <div class="question"><p>3. ¿Qué diferencia hay entre la IP pública, la IP privada y la IP elástica?</p><div class="answer"></div></div>
+  <div class="question"><p>4. ¿Qué significa el nombre <code>t3.micro</code>? Indica qué representan la letra, el número y el tamaño.</p><div class="answer"></div></div>
+  <div class="question"><p>5. ¿Por qué es mala práctica abrir el puerto 22 a <code>0.0.0.0/0</code>?</p><div class="answer"></div></div>
+  <div class="question"><p>6. ¿Qué ventaja tiene IMDSv2 frente a IMDSv1?</p><div class="answer"></div></div>
+  <div class="question"><p>7. (Ampliación) ¿Para qué sirve un snapshot de EBS y dónde se almacena?</p><div class="answer"></div></div>
+</section>
+
+<section id="comprobacion">
+  <h2>4. Lista de comprobación</h2>
+  <ul class="checklist">
+    <li><label><input type="checkbox"> La instancia se creó con la configuración indicada.</label></li>
+    <li><label><input type="checkbox"> SSH solo estaba permitido desde mi IP.</label></li>
+    <li><label><input type="checkbox"> He explorado el sistema y consultado los metadatos.</label></li>
+    <li><label><input type="checkbox"> La web personalizada se ve desde el navegador.</label></li>
+    <li><label><input type="checkbox"> He comprobado el cambio de IP al parar y arrancar.</label></li>
+    <li><label><input type="checkbox"> La IP elástica quedó asociada.</label></li>
+    <li><label><input type="checkbox"> He liberado todos los recursos al terminar.</label></li>
+  </ul>
+</section>
+
+<section id="problemas">
+  <h2>5. Problemas frecuentes</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Qué comprobar</th></tr></thead>
+    <tbody>
+      <tr><td>No conecta por SSH</td><td>Security Group, clave o IP de origen</td><td>Regla del puerto 22, permisos del <code>.pem</code> (<code>chmod 400</code>), usuario <code>ubuntu</code>, tu IP actual</td></tr>
+      <tr><td>La web no carga</td><td>Puerto 80 cerrado o Apache parado</td><td>Security Group y <code>sudo systemctl status apache2</code></td></tr>
+      <tr><td>Cambia mi IP de origen y no puedo conectar</td><td>La regla SSH apunta a la IP anterior</td><td>Edita la regla con <em>Mi IP</em></td></tr>
+      <tr><td>No aparece el volumen nuevo</td><td>Zona de disponibilidad distinta</td><td>El volumen debe estar en la misma zona que la instancia</td></tr>
+      <tr><td>El Learner Lab se ha cerrado</td><td>Sesión caducada</td><td>Pulsa de nuevo <strong>Start Lab</strong> y comprueba la IP</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="entrega">
+  <h2>6. Entrega y evaluación</h2>
+  <p>Entrega un documento con:</p>
+  <ol>
+    <li>Las <strong>14 capturas</strong> numeradas y rotuladas.</li>
+    <li>Las respuestas a las preguntas (la 7 solo si hiciste la ampliación).</li>
+    <li>Una breve reflexión de 3 a 5 líneas: ¿qué es lo que más te ha costado?</li>
+  </ol>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+    <tbody>
+      <tr><td>Instancia creada con la configuración indicada</td><td>20 %</td></tr>
+      <tr><td>Conexión SSH y exploración del sistema</td><td>15 %</td></tr>
+      <tr><td>Web publicada y Security Group correcto</td><td>25 %</td></tr>
+      <tr><td>Comprensión del ciclo de vida e IP elástica</td><td>20 %</td></tr>
+      <tr><td>Respuestas a las preguntas</td><td>15 %</td></tr>
+      <tr><td>Limpieza de recursos</td><td>5 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  Esta práctica prepara la siguiente: instalación de Moodle en una instancia EC2.
+</footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.codeblock').forEach(function (block) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copiar';
+    btn.addEventListener('click', function () {
+      var text = block.querySelector('code').innerText;
+      var done = function () {
+        btn.textContent = 'Copiado';
+        setTimeout(function () { btn.textContent = 'Copiar'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+    block.appendChild(btn);
+  });
+</script>
+</body>
+</html>
