@@ -19,14 +19,14 @@ Una pequeña empresa te pide un servidor web de pruebas en AWS. Antes de despleg
 ### Tarea 1. Lanzar la instancia
 
 1. Inicia el Learner Lab (**Start Lab**) y abre la consola de EC2 cuando el círculo junto a AWS esté en verde.
-2. Lanza una instancia con estas características:
+2. Lanza una instancia creando un nuevo par de claves con estas características:
 
 | Parámetro | Valor |
 | --- | --- |
 | Nombre | `practica0-TUNOMBRE` |
 | AMI | Ubuntu Server 24.04 LTS |
 | Tipo | `t3.micro` |
-| Par de claves | `vockey` |
+| Par de claves | `practica0-key.pem` |
 | Disco | 8 GiB gp3 |
 | Security Group | nuevo, `sg-practica0`, con **SSH (22)** abierto únicamente a tu IP |
 
@@ -39,8 +39,8 @@ Una pequeña empresa te pide un servidor web de pruebas en AWS. Antes de despleg
 1. Conéctate por SSH con el usuario `ubuntu`:
 
 ```bash
-chmod 400 labsuser.pem
-ssh -i labsuser.pem ubuntu@IP_PUBLICA
+chmod 400 practica0-key.pem
+ssh -i practica0-key.pem ubuntu@IP_PUBLICA
 ```
 
 > 📸 **CAPTURA 3:** Terminal conectada a la instancia mostrando el prompt `ubuntu@ip-...`.
